@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5422a8">
+<title>The Reading Library</title>
+<style>
+:root{--purple:#5422a8;--purple2:#7b42d5;--bg:#f5f3fa;--ink:#241b35;--muted:#777187;--line:#e9e4f1;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--orange:#f97316}
+*{box-sizing:border-box; touch-action:manipulation}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#3d167f,#7136c5);color:#fff;padding:20px 18px 22px;border-radius:0 0 24px 24px;box-shadow:0 5px 18px #35126a22}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800}.brand-icon{background:#ffffff22;border:1px solid #ffffff44;border-radius:12px;padding:9px;font-size:23px}
+.header-sub{opacity:.82;font-size:12px;margin:6px 0 0 48px}
+main{max-width:1050px;margin:auto;padding:16px 14px 95px}.page-title{font-size:21px;font-weight:800;margin:8px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.panel,.student-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #27104b08}
+.stat .num{font-size:25px;font-weight:850;margin-top:5px}.stat .lbl{font-size:12px;color:var(--muted)}.stat .ico{font-size:20px}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.quick button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;font-weight:700;color:var(--ink);font-size:14px}
+button{cursor:pointer;font:inherit}.primary{background:var(--purple);color:#fff;border:0;border-radius:11px;padding:11px 15px;font-weight:750}.secondary{background:#f1eaff;color:var(--purple);border:1px solid #e4d7ff;border-radius:10px;padding:9px 12px;font-weight:700}.danger{background:#fff0f0;color:#bd2525;border:1px solid #ffd5d5;border-radius:10px;padding:8px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:transparent;color:#827b91;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px}nav button span{font-size:20px}nav button.active{color:var(--purple)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{flex:1;min-width:130px}
+input,select,textarea{width:100%;border:1px solid #ded8e9;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #7b42d51a}
+label{display:block;font-size:12px;color:#625b70;font-weight:700;margin:10px 0 5px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.full{grid-column:1/-1}
+.student-list{display:grid;gap:10px;margin-top:12px}.student-card{padding:13px}.student-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;align-items:center}.student-name{font-weight:800;min-width:0;overflow-wrap:anywhere}.student-col{min-width:0}.student-col .muted{margin-top:0}.student-col.fee{text-align:right}.student-col.shift{text-align:center}.student-label{display:none}.pill{font-size:11px;font-weight:800;padding:5px 8px;border-radius:30px;background:#eee;color:#555}.paid{background:#dcfce7;color:#166534}.due{background:#fff4cc;color:#8a5a00}.expired{background:#fee2e2;color:#991b1b}
+.student-card-head{display:flex;align-items:center;gap:8px}.student-top{flex:1;min-width:0}.card-menu{position:relative;flex:0 0 auto}.card-menu summary{list-style:none;cursor:pointer;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;color:var(--ink);font-size:23px;font-weight:800;line-height:1;user-select:none}.card-menu summary::-webkit-details-marker{display:none}.card-menu[open] summary{background:#f2ecff;color:var(--purple)}.card-menu-items{position:absolute;right:0;top:42px;min-width:145px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px #27104b24;z-index:8;display:grid;gap:4px}.card-menu-items button{width:100%;text-align:left;border:0;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font-size:13px;font-weight:650}.card-menu-items button:active,.card-menu-items button:hover{background:#f4effc}.card-menu-items button.menu-danger{color:#bd2525}.card-menu-items button:disabled{opacity:.5}
+.seat-legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.legend{font-size:11px;display:flex;align-items:center;gap:5px}.dot{width:12px;height:12px;border-radius:4px;border:1px solid #bbb}
+.seat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.seat{border:0;border-radius:9px;min-height:42px;font-weight:850;color:#fff;box-shadow:inset 0 -2px #00000012}.seat.free{background:#fff;color:#443d50;border:1px solid #cfc9d8}.seat.full{background:var(--green)}.seat.both{background:var(--red)}.seat.morning{background:var(--yellow);color:#342800}.seat.evening{background:var(--orange)}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
+.hidden{display:none!important}.notice{padding:12px;border-radius:12px;background:#f2ecff;color:#4b278b;font-size:12px;line-height:1.5;margin:12px 0}.empty{text-align:center;padding:28px;color:var(--muted)}
+.modal-back{position:fixed;inset:0;background:#160c2b88;display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal{background:#fff;border-radius:20px 20px 14px 14px;padding:18px;width:min(100%,560px);max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;font-weight:850;font-size:18px}.close{border:0;background:#f1edf7;border-radius:50%;width:34px;height:34px}
+@media(min-width:700px){main{padding-top:24px}.stats{grid-template-columns:repeat(4,1fr)}.quick{grid-template-columns:repeat(4,1fr)}.seat-grid{grid-template-columns:repeat(8,1fr)}.modal-back{align-items:center}.modal{border-radius:20px}}
+
+.seat-detail-back{position:fixed;inset:0;background:#170d2c99;display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.seat-detail{width:min(100%,520px);background:#fff;border-radius:24px 24px 18px 18px;padding:20px;box-shadow:0 18px 55px #140a2c40;max-height:82vh;overflow:auto}
+.seat-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.seat-detail-title{font-size:21px;font-weight:850}.seat-detail-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.seat-status{font-size:11px;font-weight:800;border-radius:30px;padding:7px 10px;background:#f1eaff;color:var(--purple);white-space:nowrap}
+.seat-student{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:9px;display:flex;align-items:center;gap:12px}
+.seat-student-icon{width:42px;height:42px;border-radius:13px;background:#f2ecff;color:var(--purple);display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.seat-student-info{min-width:0;flex:1}.seat-student-name{font-weight:800;overflow-wrap:anywhere}.seat-student-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.seat-empty{padding:22px 14px;text-align:center;background:#f7f5fb;border:1px dashed #d9d0e8;border-radius:16px;color:var(--muted)}
+.seat-detail-actions{display:flex;gap:9px;margin-top:16px}.seat-detail-actions button{flex:1;padding:12px;border-radius:12px;font-weight:750}
+.fee-toolbar{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0 18px}.fee-toolbar button{width:100%;min-height:48px;border-radius:13px;font-size:14px}.fee-toolbar .secondary{background:#fff;border-color:#e7e0f1}.fee-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;background:linear-gradient(180deg,#fff,#fdfcff);border:1px solid #e8e2f0;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 4px 14px #2b174b0a}.fee-main{min-width:0}.fee-headline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.fee-person{font-size:15px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}.fee-meta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}.fee-right{font-size:17px;text-align:right;font-weight:850;white-space:nowrap;padding-top:1px}.fee-status{display:inline-flex;align-items:center;font-size:10px;font-weight:850;letter-spacing:.25px;border-radius:30px;padding:5px 9px;margin-top:8px}.fee-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px}.fee-actions button{min-height:42px;font-size:12px;padding:9px 10px;border-radius:11px}.fee-row .card-menu{grid-column:2;grid-row:1;align-self:start}.fee-row .card-menu-items{right:0}.fee-section-title{font-size:16px;font-weight:850;margin:20px 0 9px}.fee-history{margin-top:18px;padding:15px}.fee-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.fee-history-head button{font-size:12px;padding:8px 10px}.fee-searchbar{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;margin:12px 0}.fee-searchbar input,.fee-searchbar select{min-width:0;font-size:13px}.fee-stats .stat{min-height:88px;display:flex;flex-direction:column;justify-content:center}.fee-stats .num{font-size:24px}.fee-toolbar .primary{box-shadow:0 5px 12px #5422a826}
+.receipt-paper{position:relative;background:#fff;border:1px solid #e8e8eb;border-radius:10px;padding:25px 30px 30px;color:#202536;max-width:680px;margin:0 auto;overflow:hidden;min-height:540px;box-shadow:0 8px 28px #1b1b2410}
+.receipt-paper:before{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:72px solid #f5a0aa;border-left:110px solid transparent;opacity:.8}
+.receipt-paper:after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:42px solid #e95d70;border-left:66px solid transparent;opacity:.75}
+.receipt-logo{width:64px;height:64px;object-fit:cover;object-position:center;border-radius:14px;float:none;margin:0;border:1px solid #eee;box-shadow:0 3px 10px #00000012;flex:0 0 64px}
+.receipt-brand{text-align:left;border-bottom:1px solid #e5e7eb;padding:6px 0 14px;margin:0 0 14px;min-height:64px;position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.receipt-brand h2{margin:0;color:#202b50;font-size:18px;letter-spacing:.45px}
+.receipt-brand p{margin:6px 0 0;font-size:11px;color:#687084}
+.receipt-date{text-align:right;font-size:10px;color:#687084;margin:0 0 8px;position:relative;z-index:1}
+.receipt-no{text-align:left;font-weight:800;letter-spacing:.4px;color:#202b50;margin:14px 0 18px;font-size:16px}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px}
+.receipt-line span{color:#50596b}.receipt-line b{text-align:right;color:#202536}
+.receipt-total{font-size:17px;font-weight:900;color:#166534;background:#f7fbf7;padding:12px 10px;margin:8px -10px;border-radius:6px}
+.receipt-total span,.receipt-total b{color:#166534}
+.receipt-actions{display:flex;gap:8px;margin-top:14px}.receipt-actions button{flex:1}
+@page{size:A5 portrait;margin:8mm}
+@page{size:A5 portrait;margin:0}
+@media print{html,body{width:148mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important}body *{visibility:hidden!important}#receiptPrint,#receiptPrint *{visibility:visible!important}#receiptPrint{position:absolute!important;left:0!important;top:0!important;width:148mm!important;height:210mm!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:hidden!important;box-sizing:border-box!important}.receipt-actions,.close,.small{display:none!important}.receipt-paper{width:148mm!important;max-width:none!important;min-height:210mm!important;height:210mm!important;margin:0!important;padding:13mm 12mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;box-sizing:border-box!important;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-brand{margin-bottom:13px;padding-bottom:13px;min-height:68px}.receipt-logo{width:68px!important;height:68px!important;flex-basis:68px!important}.receipt-brand h2{font-size:20px!important}.receipt-brand p{font-size:12px!important}.receipt-date{font-size:11px!important;margin-bottom:10px}.receipt-no{margin:14px 0 20px;font-size:17px!important}.receipt-line{padding:11px 0!important;font-size:14px!important}.receipt-total{font-size:18px!important;padding:13px 11px!important}.receipt-paper>p{font-size:12px!important;margin-top:24px!important}.receipt-paper:before{border-top-width:58px;border-left-width:86px}.receipt-paper:after{border-top-width:34px;border-left-width:52px}}
+@media(min-width:700px){.seat-detail-back{align-items:center}.seat-detail{border-radius:22px}}
+
+/* Global compact mode: reduce the visual scale of every app section by 20%. */
+@supports (zoom: 0.8) {
+  html { width:100%; min-height:100%; overflow-x:hidden; }
+  body { zoom: 0.8; width: 100%; min-height: 125vh; max-width:100%; overflow-x:hidden; }
+  nav { width:100%; left:0; right:0; box-sizing:border-box; }
+  main { width:100%; box-sizing:border-box; }
+  header { width:100%; box-sizing:border-box; }
+}
+
+@media (max-width: 700px) {
+  html, body { min-height:100%; }
+  body { min-height:125dvh; width:100%; }
+  nav { position:fixed; bottom:0; }
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-icon">📖</div><div>The Reading Library</div></div><div class="header-sub">Library Management • Admin Panel</div></header>
+<main>
+<section id="home" class="page">
+ <div class="page-title">Dashboard</div>
+ <div class="stats">
+  <div class="stat"><div class="ico">🪑</div><div class="num" id="totalSeats">48</div><div class="lbl">Total Seats</div></div>
+  <div class="stat"><div class="ico">👥</div><div class="num" id="occupied">0</div><div class="lbl">Occupied Seats</div></div>
+  <div class="stat"><div class="ico">✨</div><div class="num" id="available">48</div><div class="lbl">Available Seats</div></div>
+  <div class="stat"><div class="ico">₹</div><div class="num" id="collection">₹0</div><div class="lbl">Collected (this month)</div></div>
+ </div>
+ <div class="quick">
+  <button onclick="openStudentForm()">➕ Add Student</button><button onclick="showPage('seats')">🪑 Seat Management</button>
+  <button onclick="showPage('fees')">₹ Fee Collection</button><button onclick="showPage('reports')">📊 Reports</button>
+ </div>
+ <div class="panel" style="margin-top:14px"><b>Fee Plans</b><div class="muted">Morning ₹1,000 • Evening ₹1,000 • Full Day ₹1,500</div><div class="notice">Seat colors: White = Free, Green = Full Day, Red = Morning + Evening, Yellow = Morning, Orange = Evening.</div></div>
+ <div class="panel" style="margin-top:12px"><b>Recent Students</b><div id="recent" class="student-list"><div class="empty">अभी कोई विद्यार्थी registered नहीं है।</div></div></div>
+</section>
+
+<section id="students" class="page hidden">
+ <div class="page-title">Students Registered</div>
+ <div class="toolbar"><input id="studentSearch" placeholder="Search student name..." oninput="renderStudents()"><select id="studentFilter" onchange="renderStudents()"><option value="all">All Students</option><option value="active">Active</option><option value="due">Fee Due</option></select></div>
+ <div id="studentsList" class="student-list"></div>
+</section>
+
+<section id="seats" class="page hidden">
+ <div class="page-title">Seat Management · 48 Seats</div>
+ <div class="seat-legend">
+  <div class="legend"><i class="dot" style="background:white"></i>Free</div><div class="legend"><i class="dot" style="background:#22c55e;border:0"></i>Full Day</div><div class="legend"><i class="dot" style="background:#ef4444;border:0"></i>Both shifts</div><div class="legend"><i class="dot" style="background:#eab308;border:0"></i>Morning</div><div class="legend"><i class="dot" style="background:#f97316;border:0"></i>Evening</div>
+ </div>
+ <div class="panel"><div class="small">किसी सीट पर टैप करके उस सीट के विद्यार्थी और बुकिंग देखें।</div><div id="seatGrid" class="seat-grid" style="margin-top:12px"></div></div>
+ <div class="notice">Morning: 7:30 AM–2:30 PM · Evening: 2:30 PM–10:00 PM · Full Day: 7:30 AM–10:00 PM</div>
+</section>
+
+<section id="fees" class="page hidden">
+ <div class="page-title">Fee Management</div>
+ <div class="stats fee-stats">
+  <div class="stat"><div class="num" id="feeCollected">₹0</div><div class="lbl">इस महीने प्राप्त</div></div>
+  <div class="stat"><div class="num" id="feePending">₹0</div><div class="lbl">बाकी फीस</div></div>
+  <div class="stat"><div class="num" id="feeDueCount">0</div><div class="lbl">Fee Due विद्यार्थी</div></div>
+  <div class="stat"><div class="num" id="feePaidCount">0</div><div class="lbl">Paid विद्यार्थी</div></div>
+ </div>
+ <div class="fee-toolbar"><button class="primary" onclick="sendDueReminders()">☏ &nbsp; Send All Due Reminders</button></div>
+ <div class="fee-section-title">विद्यार्थियों की फीस</div>
+ <div class="fee-searchbar"><input id="feeSearch" placeholder="नाम खोजें…" oninput="renderFees()"><select id="feeFilter" onchange="renderFees()"><option value="all">All</option><option value="due">Due</option><option value="paid">Paid</option><option value="expired">Overdue</option></select></div>
+ <div id="feeList" class="student-list"></div>
+ <div class="panel fee-history"><div class="fee-history-head"><div><b>Payment History</b><div class="small">Cloud में दर्ज भुगतान</div></div><button class="secondary" onclick="loadPaymentHistory()">↻ Refresh</button></div><div id="paymentHistory" class="small" style="margin-top:12px">Refresh दबाकर रिकॉर्ड लोड करें।</div></div>
+</section>
+
+<section id="reports" class="page hidden">
+ <div class="page-title">Reports & Analytics</div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="rStudents">0</div><div class="lbl">Total Students</div></div>
+  <div class="stat"><div class="num" id="rActive">0</div><div class="lbl">Active Students</div></div>
+  <div class="stat"><div class="num" id="rDue">0</div><div class="lbl">Fee Due</div></div>
+  <div class="stat"><div class="num" id="rRevenue">₹0</div><div class="lbl">All-time Received</div></div>
+ </div>
+ <div class="panel" style="margin-top:12px"><b>Export Data</b><p class="small">विद्यार्थियों और फीस का CSV backup डाउनलोड करें।</p><button class="primary" onclick="exportCSV()">⬇ Download CSV</button></div>
+</section>
+
+<section id="settings" class="page hidden">
+ <div class="page-title">Settings</div>
+ <div class="panel"><b>Library Fee Settings</b>
+  <label>Morning Fee (₹)</label><input id="morningFee" type="number" value="1000">
+  <label>Evening Fee (₹)</label><input id="eveningFee" type="number" value="1000">
+  <label>Full Day Fee (₹)</label><input id="fullFee" type="number" value="1500">
+  <button class="primary" style="margin-top:12px" onclick="saveSettings()">Save Fee Settings</button>
+ </div>
+ <div class="panel" style="margin-top:12px" id="waApiPanel">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <b>WhatsApp Business API Integration</b>
+    <button type="button" class="secondary" id="waLockButton" onclick="toggleWaLock()" aria-label="Unlock WhatsApp API settings" title="Unlock API settings" style="padding:7px 11px;font-size:18px;min-width:42px">🔒</button>
+   </div>
+   <div id="waUnlockArea" class="hidden" style="margin-top:10px">
+    <label>API Settings Password</label>
+    <div style="display:flex;gap:8px;align-items:center"><input id="waUnlockPassword" type="password" autocomplete="off" placeholder="Password" style="flex:1;min-width:0"><button type="button" class="primary" onclick="unlockWaSettings()">Unlock</button></div>
+    <div class="small">WhatsApp API settings खोलने के लिए password डालें।</div>
+   </div>
+   <div id="waProtectedContent" class="hidden">
+   <div class="notice">Meta Test Number से संदेश भेजने के लिए Supabase Edge Function जरूरी है। Meta Access Token इस HTML में न डालें; उसे Supabase Function Secrets में सुरक्षित रखें।</div>
+   <label>WhatsApp Country Code</label><input id="countryCode" value="91">
+   <label>Test Recipient Number (पहले से verified Meta number)</label><input id="waTestRecipient" type="tel" inputmode="numeric" placeholder="91XXXXXXXXXX">
+   <div class="small">Test Message इसी नंबर पर जाएगा। विद्यार्थी के नंबर या बाकी WhatsApp Settings नहीं बदलेंगे।</div>
+   <label>Supabase Edge Function URL</label><input id="waFunctionUrl" type="url" placeholder="https://YOUR_PROJECT.supabase.co/functions/v1/whatsapp-send">
+   <label>Supabase Publishable Key</label><input id="waAnonKey" type="password" placeholder="sb_publishable_... (Supabase API Keys में)">
+   <div class="small">यहाँ Supabase का Publishable Key (sb_publishable_ से शुरू) डालें। Legacy service_role key या Meta Access Token कभी न डालें।</div>
+   <button class="primary" style="margin-top:12px" onclick="saveWhatsAppSettings()">Save WhatsApp Settings</button>
+   <button class="secondary" style="margin-top:10px" onclick="sendTestWhatsApp()">Send Test Message</button>
+   <button class="secondary" style="margin-top:10px" onclick="sendDueReminders()">Send Due Fee Reminders</button>
+   <div id="waStatus" class="small" style="margin-top:10px" aria-live="polite">WhatsApp API अभी configure नहीं है।</div>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:12px" id="ownerLoginPanel">
+   <b>Owner Admin Login</b>
+   <div class="notice">अपने Supabase Auth अकाउंट से लॉगिन करें। Email और Password केवल यहीं भरें; चैट में साझा न करें।</div>
+   <label>Owner Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="आपका Supabase Auth email">
+   <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="आपका password">
+   <button class="primary" style="margin-top:12px" onclick="loginOwner()">Login as Owner</button>
+   <button class="secondary" style="margin-top:10px" onclick="logoutOwner()">Logout</button>
+   <div id="authStatus" class="small" style="margin-top:10px">अभी Login नहीं है।</div>
+  </div>
+  <div class="panel" style="margin-top:12px"><b>Data</b><p class="small">विद्यार्थी और फीस का मुख्य रिकॉर्ड Owner Login के बाद Supabase Cloud में सेव होता है। CSV backup नियमित रखें।</p><button class="danger" onclick="if(confirm('सारा student data हटाना चाहते हैं?')){localStorage.removeItem('trl_students');students=[];refreshAll()}">Clear All Student Data</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
+ <button data-page="students" onclick="showPage('students')"><span>♙</span>Students</button>
+ <button data-page="seats" onclick="showPage('seats')"><span>▦</span>Seats</button>
+ <button data-page="fees" onclick="showPage('fees')"><span>₹</span>Fees</button>
+ <button data-page="reports" onclick="showPage('reports')"><span>▥</span>Reports</button>
+ <button data-page="settings" onclick="showPage('settings')"><span>⚙</span>Settings</button>
+</nav>
+<div id="modalRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='trl_students';
+let students=JSON.parse(localStorage.getItem(KEY)||'[]');
+let fees=JSON.parse(localStorage.getItem('trl_fees')||'{"morning":1000,"evening":1000,"full":1500}');
+let country=localStorage.getItem('trl_country')||'91';
+let waFunctionUrl=localStorage.getItem('trl_wa_function_url')||'https://vsdbjpyxwdahwkdggwzu.supabase.co/functions/v1/whatsapp-send';
+let waAnonKey=localStorage.getItem('trl_wa_anon_key')||'';
+let sb=null;
+let sbConfiguredKey='';
+const WA_SETTINGS_PASSWORD='Rajan@123';
+function toggleWaLock(){
+ const content=document.getElementById('waProtectedContent');
+ const area=document.getElementById('waUnlockArea');
+ const btn=document.getElementById('waLockButton');
+ if(!content||!area||!btn)return;
+ if(!content.classList.contains('hidden')){
+  content.classList.add('hidden');area.classList.add('hidden');
+  const p=document.getElementById('waUnlockPassword');if(p)p.value='';
+  btn.textContent='🔒';btn.title='Unlock API settings';btn.setAttribute('aria-label','Unlock WhatsApp API settings');
+ }else{area.classList.toggle('hidden');const p=document.getElementById('waUnlockPassword');if(p&&!area.classList.contains('hidden'))p.focus();}
+}
+function unlockWaSettings(){
+ const p=document.getElementById('waUnlockPassword');
+ if((p?.value||'')!==WA_SETTINGS_PASSWORD){if(p){p.value='';p.focus();}alert('गलत password।');return;}
+ document.getElementById('waProtectedContent')?.classList.remove('hidden');
+ document.getElementById('waUnlockArea')?.classList.add('hidden');
+ const b=document.getElementById('waLockButton');if(b){b.textContent='🔓';b.title='Lock API settings';b.setAttribute('aria-label','Lock WhatsApp API settings');}
+ if(p)p.value='';
+}
+function initSupabase(){if(!waAnonKey) return null;if(!window.supabase?.createClient) throw new Error('Supabase JS load नहीं हुआ। Internet connection जाँचें।');if(!sb || sbConfiguredKey!==waAnonKey){sb=window.supabase.createClient('https://vsdbjpyxwdahwkdggwzu.supabase.co',waAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'trl-owner-auth-v1'}});sbConfiguredKey=waAnonKey;}return sb;}
+async function updateAuthStatus(){const el=document.getElementById('authStatus');if(!el)return;try{const client=initSupabase();if(!client){el.textContent='पहले Supabase Publishable Key सेव करें।';return;}const {data,error}=await client.auth.getSession();if(error)throw error;el.textContent=data.session?'Logged in: '+(data.session.user.email||'Owner account'):'अभी Login नहीं है।';}catch(e){el.textContent='Auth status: '+e.message;}}
+async function loginOwner(){try{if(!waAnonKey){alert('पहले Supabase Publishable Key सेव करें।');return;}const client=initSupabase();const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;if(!email||!password){alert('Email और Password भरें।');return;}const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session?.access_token)throw new Error('Login हुआ लेकिन Access Token नहीं मिला।');document.getElementById('authPassword').value='';document.getElementById('authStatus').textContent='Logged in: '+(data.user.email||'Owner account')+' · Session active';alert('Admin Login सफल हुआ।');await loadCloudData();}catch(e){alert('Login failed: '+e.message);}}
+async function logoutOwner(){try{const client=initSupabase();if(!client)throw new Error('पहले Supabase public key सेव करें।');const {error}=await client.auth.signOut();if(error)throw error;updateAuthStatus();alert('Logout सफल हुआ।');}catch(e){alert('Logout failed: '+e.message);}}
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+function addOneMonth(dateStr){
+ const base=new Date((dateStr||today())+'T12:00:00');
+ const day=base.getDate();base.setDate(1);base.setMonth(base.getMonth()+1);
+ const lastDay=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();base.setDate(Math.min(day,lastDay));
+ return [base.getFullYear(),String(base.getMonth()+1).padStart(2,'0'),String(base.getDate()).padStart(2,'0')].join('-');
+}
+function formatDateDMY(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`;}
+function parseDateDMY(value){const v=String(value||'').trim();const m=v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function updateAutoDueDate(){const j=document.querySelector('input[name=joinDate]');const due=document.querySelector('input[name=lastDate]');const shown=document.getElementById('dueDateDisplay');if(!j||!due||!shown)return;const iso=parseDateDMY(j.value);if(!iso){due.value='';shown.value='';return;}due.value=addOneMonth(iso);shown.value=formatDateDMY(due.value);}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(students));localStorage.setItem('trl_fees',JSON.stringify(fees));}
+function monthLabel(d=new Date()){return d.toLocaleString('en-US',{month:'long',year:'numeric'});}
+async function ownerClient(){const c=initSupabase();if(!c)throw new Error('Settings में Publishable Key सेव करें।');const {data,error}=await c.auth.getSession();if(error)throw error;if(!data.session)throw new Error('पहले Owner Admin Login करें।');if(data.session.user.id!=='fcbce08f-3b66-4313-b1f0-1955b46aa3c2')throw new Error('यह Owner अकाउंट नहीं है।');return c;}
+async function loadCloudData(){
+ try{
+  const c=await ownerClient();
+  const [{data:rows,error:e1},{data:shifts,error:e2},{data:payments,error:e3}]=await Promise.all([
+   c.from('students').select('id,name,phone,seat_number,shift_id,admission_date,due_date,status'),
+   c.from('shifts').select('id,name,fee'),
+   c.from('payments').select('student_id,month,status,amount').eq('month',monthLabel()).eq('status','paid')
+  ]);
+  if(e1)throw e1;if(e2)throw e2;if(e3)throw e3;
+  const paidIds=new Set((payments||[]).map(p=>p.student_id));
+  const shiftById=Object.fromEntries((shifts||[]).map(x=>[x.id,x]));
+  students=(rows||[]).filter(x=>x.status!=='inactive').map(x=>{const sh=shiftById[x.shift_id];return {id:x.id,name:x.name,mobile:x.phone,seat:x.seat_number||0,shift:sh?.name||'Morning',joinDate:x.admission_date||today(),lastDate:x.due_date||today(),paid:paidIds.has(x.id),amount:Number(sh?.fee||feeFor(sh?.name||'Morning'))};});
+  save();refreshAll();setWhatsAppStatus('Cloud sync सफल: '+students.length+' विद्यार्थी लोड हुए।');
+ }catch(e){setWhatsAppStatus('Cloud sync नहीं हुआ: '+e.message,true);throw e;}
+}
+async function saveStudentCloud(obj,old){
+ const c=await ownerClient();
+ const {data:sh,error:se}=await c.from('shifts').select('id').eq('name',obj.shift).single();if(se)throw se;
+ const {data:seat,error:te}=await c.from('seats').select('id').eq('seat_number',obj.seat).single();if(te)throw te;
+ const row={name:obj.name,phone:obj.mobile,seat_number:obj.seat,shift_id:sh.id,admission_date:obj.joinDate,due_date:obj.lastDate,status:'active'};
+ let studentId=obj.id;
+ if(old){const {error}=await c.from('students').update(row).eq('id',old.id);if(error)throw error;}
+ else {const {data,error}=await c.from('students').insert(row).select('id').single();if(error)throw error;studentId=data.id;}
+ // Keep one current booking per student; historical payments remain untouched.
+ const {error:be}=await c.from('bookings').delete().eq('student_id',studentId).eq('status','booked');if(be)throw be;
+ const {error:bi}=await c.from('bookings').insert({student_id:studentId,seat_id:seat.id,shift_id:sh.id,booking_date:obj.joinDate,status:'booked'});if(bi)throw bi;
+ if(obj.paid && !old?.paid){
+  const paymentDate=today();
+  const nextDue=addOneMonth(paymentDate);
+  await recordCloudPayment(studentId,{...obj,paymentDate,nextDue});
+  const {error:ue}=await c.from('students').update({due_date:nextDue}).eq('id',studentId);if(ue)throw ue;
+  obj.lastDate=nextDue;
+ }
+ return studentId;
+}
+async function recordCloudPayment(studentId,obj){
+ const c=await ownerClient();
+ const paymentDate=obj.paymentDate||today();
+ const paymentMonth=monthLabel(new Date(paymentDate+'T12:00:00'));
+ const {data,error}=await c.from('payments').insert({student_id:studentId,amount:obj.amount,payment_date:paymentDate,payment_method:obj.paymentMethod||'cash',month:paymentMonth,status:'paid',next_due_date:obj.nextDue||addOneMonth(paymentDate)}).select('id,receipt_number,student_id,amount,payment_date,payment_method,month,status,next_due_date').single();
+ if(error){if(error.code==='23505')throw new Error('इस महीने की फीस पहले से Paid दर्ज है।');throw error;}
+ return data;
+}
+function showReceipt(p,student){
+ const name=student?.name||'Student';
+ const mobile=student?.mobile||'';
+ const shift=student?.shift||'';
+ const receiptNo=p.receipt_number||('TRL-'+String(p.id||'').slice(0,10).toUpperCase());
+ const nextDue=p.next_due_date||'—';
+ document.getElementById('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head">Payment Receipt <button class="close" onclick="closeModal()">✕</button></div><div id="receiptPrint" class="receipt-paper"><div class="receipt-date">Receipt Date · ${esc(p.payment_date||new Date().toISOString().slice(0,10))}</div><div class="receipt-brand"><img class="receipt-logo" alt="The Reading Library logo" src="data:image/webp;base64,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"><div class="receipt-brand-copy"><h2>THE READING LIBRARY</h2><p>Premium Reading Space for Focused Minds</p></div></div><div class="receipt-no">PAYMENT RECEIPT · ${esc(receiptNo)}</div><div class="receipt-line"><span>Student Name</span><b>${esc(name)}</b></div><div class="receipt-line"><span>Mobile</span><b>${esc(mobile||'—')}</b></div><div class="receipt-line"><span>Shift</span><b>${esc(shift||'—')}</b></div><div class="receipt-line"><span>Fee Month</span><b>${esc(p.month||'—')}</b></div><div class="receipt-line"><span>Payment Date</span><b>${esc(p.payment_date||'—')}</b></div><div class="receipt-line"><span>Payment Mode</span><b>${esc(p.payment_method||'Cash')}</b></div><div class="receipt-line receipt-total"><span>Amount Paid</span><b>${money(p.amount)}</b></div><div class="receipt-line"><span>Next Due Date</span><b>${esc(nextDue)}</b></div><p style="text-align:center;font-size:11px;color:#777187;margin:18px 0 0">Thank you for choosing The Reading Library.</p></div><div class="receipt-actions"><button class="secondary" onclick="window.print()">🖨 Print / Save PDF</button><button class="primary" onclick="closeModal()">Done</button></div><div class="small" style="margin-top:8px;text-align:center">WhatsApp receipt will be enabled after Meta template approval.</div></div></div>`;
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));refreshAll();if(id==='fees')loadPaymentHistory();}
+function feeFor(shift){return shift==='Morning'?fees.morning:shift==='Evening'?fees.evening:fees.full}
+function status(s){return s.lastDate<today()?'Expired':s.paid?'Paid':'Due'}
+function seatClass(n){let a=students.filter(s=>+s.seat===n&&s.lastDate>=today());if(a.some(s=>s.shift==='Full Day'))return'full';let m=a.some(s=>s.shift==='Morning'),e=a.some(s=>s.shift==='Evening');return m&&e?'both':m?'morning':e?'evening':'free'}
+function openStudentForm(id=null){let s=students.find(x=>x.id===id)||{};document.getElementById('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head">${id?'Edit Student':'Register Student'}<button class="close" onclick="closeModal()">✕</button></div><form onsubmit="saveStudent(event,'${id||''}')"><div class="form-grid">
+<div class="full"><label>Student Name *</label><input name="name" required value="${esc(s.name||'')}" placeholder="Enter full name"></div>
+<div><label>Mobile Number *</label><input name="mobile" required inputmode="numeric" value="${esc(s.mobile||'')}" placeholder="10 digit mobile"></div>
+<div><label>Seat Number *</label><select name="seat" required>${Array.from({length:48},(_,i)=>`<option value="${i+1}" ${s.seat==i+1?'selected':''}>Seat ${i+1}</option>`).join('')}</select></div>
+<div><label>Shift *</label><select name="shift" onchange="document.getElementById('feePreview').textContent='Monthly fee: '+money(feeFor(this.value))"><option ${s.shift==='Morning'?'selected':''}>Morning</option><option ${s.shift==='Evening'?'selected':''}>Evening</option><option ${s.shift==='Full Day'?'selected':''}>Full Day</option></select></div>
+<div><label>Joining Date (DD/MM/YYYY) *</label><input type="text" name="joinDate" required inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" value="${formatDateDMY(s.joinDate||today())}" oninput="this.value=this.value.replace(/[^0-9/]/g,'').slice(0,10);updateAutoDueDate()" onblur="updateAutoDueDate()"></div>
+<div class="full"><label>Next Fee Due Date (Automatic)</label><input type="text" id="dueDateDisplay" readonly value="${formatDateDMY(addOneMonth(s.joinDate||today()))}" placeholder="Joining date se automatic" style="background:#f6f2fc;color:#5422a8;font-weight:750"><input type="hidden" name="lastDate" value="${addOneMonth(s.joinDate||today())}"><div class="small">हर महीने Joining Date के अगले महीने वही तारीख होगी। महीने में तारीख न होने पर उस महीने की आखिरी तारीख लगेगी।</div></div>
+<div class="full notice" id="feePreview">Monthly fee: ${money(feeFor(s.shift||'Morning'))}</div>
+<div class="full"><label><input type="checkbox" name="paid" style="width:auto" ${s.paid?'checked':''}> Fee received / Paid</label></div>
+</div><button class="primary" style="width:100%;margin-top:14px">Save Student</button></form></div></div>`}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+async function saveStudent(e,id){e.preventDefault();let f=new FormData(e.target),old=students.find(s=>s.id===id);const joinISO=parseDateDMY(f.get('joinDate'));if(!joinISO){alert('Joining Date DD/MM/YYYY format में सही भरें। उदाहरण: 15/12/2026');return;}const autoDue=addOneMonth(joinISO);let obj={id:id||String(Date.now()),name:f.get('name').trim(),mobile:f.get('mobile').trim(),seat:+f.get('seat'),shift:f.get('shift'),joinDate:joinISO,lastDate:autoDue,paid:f.get('paid')==='on',amount:feeFor(f.get('shift'))};if(!/^\d{10}$/.test(obj.mobile)){alert('10 अंकों का मोबाइल नंबर दर्ज करें।');return}
+let clash=students.find(s=>s.id!==obj.id&&+s.seat===obj.seat&&s.lastDate>=today()&&(s.shift==='Full Day'||obj.shift==='Full Day'||s.shift===obj.shift));if(clash){alert('यह सीट इसी shift में पहले से booked है।');return}
+try{const cloudId=await saveStudentCloud(obj,old);obj.id=cloudId;if(old){Object.assign(old,obj)}else students.unshift(obj);save();closeModal();refreshAll();alert('विद्यार्थी Cloud में सफलतापूर्वक सेव हो गया।');}catch(err){alert('Cloud Save असफल: '+err.message+'\nरिकॉर्ड को Local में सेव नहीं किया गया।');}}
+async function markPaid(id){let s=students.find(x=>x.id===id);if(!s)return;if(s.paid){alert('इस महीने की फीस पहले से Paid है।');return;}if(!confirm(s.name+' की '+monthLabel()+' फीस '+money(feeFor(s.shift))+' Paid दर्ज करें?'))return;try{
+ const paymentDate=today();
+ const nextDue=addOneMonth(paymentDate);
+ const payment=await recordCloudPayment(s.id,{...s,amount:feeFor(s.shift),paymentDate,nextDue});
+ const c=await ownerClient();const {error}=await c.from('students').update({due_date:nextDue}).eq('id',s.id);if(error)throw error;
+ s.paid=true;s.amount=feeFor(s.shift);s.lastDate=nextDue;save();refreshAll();
+ alert('Payment Cloud में सेव हो गया। अगली फीस की तारीख: '+nextDue+'। Receipt तैयार है। WhatsApp भेजना approval के बाद चालू होगा।');
+ showReceipt(payment,s);
+ loadPaymentHistory();
+ }catch(e){alert('Payment सेव नहीं हुआ/अगली due date अपडेट नहीं हुई: '+e.message);}}
+function buildWhatsAppMessage(s,type){
+ return type==='paid'
+ ?`*THE READING LIBRARY*
+_Premium Reading Space for Focused Minds_
+
+Dear ${s.name},
+
+We are pleased to confirm that your library fee has been received successfully.
+
+*PAYMENT DETAILS*
+Amount Paid: ${money(s.amount)}
+Seat Number: ${s.seat}
+Shift: ${s.shift}
+Valid Until: ${s.lastDate}
+
+Thank you for choosing *The Reading Library*.
+We wish you a productive and successful study journey!
+
+Regards,
+*The Reading Library Team*`
+ :`*THE READING LIBRARY*
+
+Dear ${s.name},
+
+This is a friendly reminder that your library fee of ${money(s.amount)} is pending.
+
+Please submit the fee by the due date to continue your library services.
+
+Seat Number: ${s.seat}
+Shift: ${s.shift}
+Due Date: ${s.lastDate}
+
+Thank you,
+*The Reading Library Team*`;
+}
+async function callWhatsAppFunction(payload){
+ if(!waFunctionUrl || !waAnonKey) throw new Error('पहले Settings में Edge Function URL और Supabase Publishable Key सेव करें।');
+ const client=initSupabase();
+ // Refresh the owner session before every server call so an expired/stale JWT is not reused.
+ // Use the currently signed-in owner's real Supabase access token (never the publishable key as Bearer).
+ let {data:sessionData,error:sessionError}=await client.auth.getSession();
+ if(sessionError) throw new Error('Session पढ़ने में समस्या: '+sessionError.message);
+ let session=sessionData?.session;
+ if(!session?.access_token){
+  const refreshed=await client.auth.refreshSession();
+  if(refreshed.error) throw new Error('Login session refresh नहीं हुआ: '+refreshed.error.message);
+  session=refreshed.data?.session;
+ }
+ if(!session?.access_token) throw new Error('Owner Login session नहीं मिला। पहले से Login हैं तो एक बार Logout करके फिर Login करें।');
+ // Confirm the saved token is still accepted by Supabase Auth before calling WhatsApp.
+ const {data:userData,error:userError}=await client.auth.getUser(session.access_token);
+ if(userError || !userData?.user?.id) throw new Error('Supabase session अमान्य/expire है: '+(userError?.message||'User verify नहीं हुआ')+'. Owner Logout करके फिर Login करें।');
+ if(userData.user.id!=='fcbce08f-3b66-4313-b1f0-1955b46aa3c2') throw new Error('यह Supabase account Library Owner account नहीं है।');
+ const response=await fetch(waFunctionUrl,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':waAnonKey,'Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify(payload)
+ });
+ const raw=await response.text();
+ let data={};try{data=raw?JSON.parse(raw):{};}catch{data={message:raw};}
+ if(!response.ok){
+  const detail=data.error||data.message||data.msg||raw||('HTTP '+response.status);
+  throw new Error('HTTP '+response.status+': '+detail);
+ }
+ return data;
+}
+function setWhatsAppStatus(message,isError=false){
+ const el=document.getElementById('waStatus');
+ if(el){el.textContent=message;el.style.color=isError?'#bd2525':'#166534';}
+}
+async function sendWhatsApp(s,type){
+ const msg=buildWhatsAppMessage(s,type);
+ if(waFunctionUrl && waAnonKey){
+  try{
+   setWhatsAppStatus('WhatsApp संदेश भेजा जा रहा है…');
+   await callWhatsAppFunction({action:'send_message',message_type:type,student:{id:s.id,name:s.name,mobile:s.mobile,seat:s.seat,shift:s.shift,amount:s.amount,due_date:s.lastDate,message:msg}});
+   setWhatsAppStatus('WhatsApp संदेश API को भेज दिया गया।');
+  }catch(err){alert('WhatsApp API error: '+err.message);setWhatsAppStatus(err.message,true);}
+  return;
+ }
+ const phone=(country+s.mobile).replace(/\D/g,'');
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
+}
+function saveWhatsAppSettings(){
+ country=document.getElementById('countryCode').value||'91';
+ waFunctionUrl=document.getElementById('waFunctionUrl').value.trim();
+ const newKey=document.getElementById('waAnonKey').value.trim();
+ const keyChanged=newKey!==waAnonKey;
+ waAnonKey=newKey;
+ localStorage.setItem('trl_country',country);
+ localStorage.setItem('trl_wa_function_url',waFunctionUrl);
+ localStorage.setItem('trl_wa_anon_key',waAnonKey);
+ if(keyChanged){sb=null;sbConfiguredKey='';}
+ initSupabase();updateAuthStatus();
+ setWhatsAppStatus(keyChanged?'नई Publishable Key सेव हुई। अब Owner Login फिर से करें।':'WhatsApp settings सेव हो गईं। अब Owner Login जाँचें।');
+}
+async function sendTestWhatsApp(){
+ const saved=localStorage.getItem('trl_wa_test_recipient')||'';
+ const firstStudent=students.find(s=>s.mobile);
+ const field=document.getElementById('waTestRecipient');
+ const recipient=((field?.value||saved||firstStudent?.mobile||'')+'').replace(/\\D/g,'');
+ if(!recipient){alert('पहले किसी विद्यार्थी का मोबाइल नंबर जोड़ें या Test Recipient Number भरें।');return;}
+ if(field)field.value=recipient;
+ localStorage.setItem('trl_wa_test_recipient',recipient);
+ try{
+  await callWhatsAppFunction({action:'send_test',student:{id:'test-recipient',name:'WhatsApp Test',mobile:recipient},message:'The Reading Library WhatsApp API test message.'});
+  setWhatsAppStatus('Test request सफलतापूर्वक भेजी गई।');
+  alert('Test request भेज दी गई। WhatsApp check करें।');
+ }catch(err){alert('Test failed: '+err.message);setWhatsAppStatus(err.message,true);}
+}
+async function sendDueReminders(){
+ const due=students.filter(s=>!s.paid);
+ if(!due.length){alert('अभी कोई unpaid student नहीं है।');return;}
+ if(!confirm(due.length+' विद्यार्थियों को fee reminder भेजें?'))return;
+ let sent=0,failed=0;
+ for(const s of due){
+  try{
+   await callWhatsAppFunction({action:'send_message',message_type:'due',student:{id:s.id,name:s.name,mobile:s.mobile,seat:s.seat,shift:s.shift,amount:s.amount,due_date:s.lastDate,message:buildWhatsAppMessage(s,'due')}});
+   sent++;
+  }catch(e){failed++;}
+ }
+ setWhatsAppStatus('Reminder requests: '+sent+' सफल, '+failed+' असफल।',failed>0);
+ alert('Reminder requests पूरी हुईं। सफल: '+sent+' | असफल: '+failed);
+}
+function studentCard(s){let st=status(s);return `<div class="student-card"><div class="student-card-head"><div class="student-top"><div class="student-col"><div class="student-name">${esc(s.name)}</div></div><div class="student-col shift"><div class="muted">${esc(s.shift)}</div></div><div class="student-col fee"><div class="muted">${money(s.amount)}</div></div></div><details class="card-menu"><summary aria-label="Student actions" title="More options">⋮</summary><div class="card-menu-items">${st!=='Paid'?`<button class="menu-paid" onclick="this.closest('details').open=false;markPaid('${s.id}')">✓ Mark Paid</button>`:`<button disabled>✓ Payment recorded</button>`}<button onclick="this.closest('details').open=false;openStudentForm('${s.id}')">✎ Edit</button><button class="menu-danger" onclick="this.closest('details').open=false;deleteStudent('${s.id}')">⌫ Delete</button></div></details></div></div>`}
+async function deleteStudent(id){if(!confirm('इस विद्यार्थी को inactive करना चाहते हैं? पुराने payment records सुरक्षित रहेंगे।'))return;try{const c=await ownerClient();const {error}=await c.from('students').update({status:'inactive'}).eq('id',id);if(error)throw error;await c.from('bookings').update({status:'cancelled'}).eq('student_id',id).eq('status','booked');students=students.filter(s=>s.id!==id);save();refreshAll();alert('विद्यार्थी inactive कर दिया गया। Payment history सुरक्षित है।');}catch(e){alert('Update नहीं हुआ: '+e.message);}}
+function renderStudents(){let q=(document.getElementById('studentSearch')?.value||'').toLowerCase(),filter=document.getElementById('studentFilter')?.value||'all';let arr=students.filter(s=>s.name.toLowerCase().includes(q)&&(filter==='all'||(filter==='active'?s.lastDate>=today():status(s)!=='Paid')));document.getElementById('studentsList').innerHTML=arr.length?arr.map(studentCard).join(''):'<div class="empty">कोई विद्यार्थी नहीं मिला।</div>'}
+function renderSeats(){let g=document.getElementById('seatGrid');g.innerHTML=Array.from({length:48},(_,i)=>{let n=i+1,c=seatClass(n);return `<button class="seat ${c}" onclick="seatDetails(${n})">${String(n).padStart(2,'0')}</button>`}).join('')}
+function seatDetails(n){
+ let arr=students.filter(s=>+s.seat===n&&s.lastDate>=today());
+ let label=arr.some(s=>s.shift==='Full Day')?'Full Day':arr.length===2?'Both shifts':arr.length?arr[0].shift:'Available';
+ let rows=arr.length?arr.map(s=>`<div class="seat-student"><div class="seat-student-icon">♙</div><div class="seat-student-info"><div class="seat-student-name">${esc(s.name)}</div><div class="seat-student-meta">${esc(s.shift)} Shift · ${esc(s.mobile||'Mobile not added')}</div></div><span class="pill ${status(s)==='Paid'?'paid':'due'}">${status(s)==='Paid'?'Paid':'Fee Due'}</span></div>`).join(''):`<div class="seat-empty"><div style="font-size:30px;margin-bottom:8px">🪑</div><b>यह सीट खाली है</b><div class="small" style="margin-top:5px">इस सीट पर अभी कोई Active Booking नहीं है।</div></div>`;
+ document.getElementById('modalRoot').innerHTML=`<div class="seat-detail-back" onclick="if(event.target===this)closeModal()"><div class="seat-detail"><div class="seat-detail-head"><div><div class="seat-detail-title">Seat ${String(n).padStart(2,'0')}</div><div class="seat-detail-sub">Seat booking details</div></div><span class="seat-status">${label}</span><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div><div>${rows}</div><div class="seat-detail-actions"><button class="secondary" onclick="closeModal()">Close</button>${arr.length===0?`<button class="primary" onclick="closeModal();openStudentForm()">＋ Add Student</button>`:''}</div></div></div>`;
+}
+function feeRow(s){const st=status(s),isPaid=st==='Paid';return `<div class="fee-row"><div class="fee-main"><div class="fee-headline"><div class="fee-person">${esc(s.name)}</div><div class="fee-right">${money(s.amount)}</div></div><div class="fee-meta">${esc(s.shift)} Shift &nbsp;·&nbsp; Due date: ${esc(s.lastDate||'—')}</div><span class="fee-status ${isPaid?'paid':st==='Expired'?'expired':'due'}">${isPaid?'✓ PAID':st==='Expired'?'OVERDUE':'● FEE DUE'}</span></div><details class="card-menu"><summary aria-label="More actions">⋮</summary><div class="card-menu-items">${!isPaid?`<button class="menu-paid" onclick="this.closest('details').open=false;markPaid('${s.id}')">✓ Mark Paid</button>`:''}<button onclick="this.closest('details').open=false;openStudentForm('${s.id}')">✎ Edit</button><button class="menu-danger" onclick="this.closest('details').open=false;deleteStudent('${s.id}')">⌫ Delete</button></div></details><div class="fee-actions">${!isPaid?`<button class="primary" onclick="markPaid('${s.id}')">✓ Mark Paid</button>`:`<button class="secondary" disabled>✓ Payment Received</button>`}<button class="secondary" onclick="sendOneReminder('${s.id}')">☏ Reminder</button></div></div>`}
+function renderFees(){const paidStudents=students.filter(s=>s.paid),dueStudents=students.filter(s=>!s.paid),paid=paidStudents.reduce((a,s)=>a+Number(s.amount),0),pending=dueStudents.reduce((a,s)=>a+Number(s.amount),0);document.getElementById('feeCollected').textContent=money(paid);document.getElementById('feePending').textContent=money(pending);document.getElementById('feeDueCount').textContent=dueStudents.length;document.getElementById('feePaidCount').textContent=paidStudents.length;const q=(document.getElementById('feeSearch')?.value||'').toLowerCase(),f=document.getElementById('feeFilter')?.value||'all';const arr=students.filter(s=>s.name.toLowerCase().includes(q)&&(f==='all'||(f==='paid'?status(s)==='Paid':f==='expired'?status(s)==='Expired':status(s)!=='Paid')));document.getElementById('feeList').innerHTML=arr.length?arr.map(feeRow).join(''):'<div class="empty">इस filter में कोई विद्यार्थी नहीं है।</div>'}
+async function sendOneReminder(id){const s=students.find(x=>x.id===id);if(!s)return;if(status(s)==='Paid'){alert('इस महीने फीस Paid है। Reminder नहीं भेजा जाएगा।');return;}if(!confirm(s.name+' को fee reminder भेजें?'))return;await sendWhatsApp(s,'due')}
+async function loadPaymentHistory(){const box=document.getElementById('paymentHistory');if(!box)return;box.textContent='लोड हो रहा है…';try{const c=await ownerClient();const {data,error}=await c.from('payments').select('id,receipt_number,student_id,amount,payment_date,month,payment_method,status,next_due_date').order('payment_date',{ascending:false}).limit(30);if(error)throw error;const names=Object.fromEntries(students.map(s=>[s.id,s]));box.innerHTML=data?.length?`<div class="table-wrap"><table><thead><tr><th>Student</th><th>Month</th><th>Date</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody>${data.map((p,i)=>`<tr><td>${esc(names[p.student_id]?.name||'Student')}</td><td>${esc(p.month||'—')}</td><td>${esc(p.payment_date||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.status||'Paid')}</td><td><button class="secondary" style="padding:7px 9px;font-size:11px" onclick="showReceiptByHistory(${i})">View</button></td></tr>`).join('')}</tbody></table></div>`:'अभी Cloud में कोई payment record नहीं है।';window._trlPaymentRows=data||[];}catch(e){box.textContent='Payment History लोड नहीं हुई: '+e.message;}}
+function showReceiptByHistory(i){const p=window._trlPaymentRows?.[i];if(!p)return;const student=students.find(s=>s.id===p.student_id)||{name:'Student'};showReceipt(p,student);}
+function refreshAll(){let active=students.filter(s=>s.lastDate>=today());let occ=new Set(active.map(s=>s.seat)).size;document.getElementById('occupied').textContent=occ;document.getElementById('available').textContent=48-occ;document.getElementById('collection').textContent=money(students.filter(s=>s.paid).reduce((a,s)=>a+Number(s.amount),0));document.getElementById('recent').innerHTML=students.slice(0,3).map(studentCard).join('')||'<div class="empty">अभी कोई विद्यार्थी registered नहीं है।</div>';renderStudents();renderSeats();renderFees();document.getElementById('rStudents').textContent=students.length;document.getElementById('rActive').textContent=active.length;document.getElementById('rDue').textContent=students.filter(s=>status(s)!=='Paid').length;document.getElementById('rRevenue').textContent=money(students.filter(s=>s.paid).reduce((a,s)=>a+Number(s.amount),0))}
+function saveSettings(){fees={morning:+document.getElementById('morningFee').value||1000,evening:+document.getElementById('eveningFee').value||1000,full:+document.getElementById('fullFee').value||1500};country=document.getElementById('countryCode').value||'91';localStorage.setItem('trl_country',country);save();alert('Settings saved');refreshAll()}
+function exportCSV(){let rows=[['Name','Mobile','Seat','Shift','Joining Date','Last Date','Fee','Paid'],...students.map(s=>[s.name,s.mobile,s.seat,s.shift,s.joinDate,s.lastDate,s.amount,s.paid?'Yes':'No'])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv'}));a.download='the-reading-library-students.csv';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('morningFee').value=fees.morning;document.getElementById('eveningFee').value=fees.evening;document.getElementById('fullFee').value=fees.full;document.getElementById('countryCode').value=country;
+if(document.getElementById('waTestRecipient'))document.getElementById('waTestRecipient').value=localStorage.getItem('trl_wa_test_recipient')||(students.find(s=>s.mobile)?.mobile||'');
+if(document.getElementById('waFunctionUrl'))document.getElementById('waFunctionUrl').value=waFunctionUrl;
+if(document.getElementById('waAnonKey'))document.getElementById('waAnonKey').value=waAnonKey;
+refreshAll();
+window.addEventListener('load',()=>{if(waAnonKey){try{initSupabase();updateAuthStatus();const c=initSupabase();c?.auth.getSession().then(r=>{if(r.data?.session)loadCloudData().catch(()=>{});});}catch(e){const el=document.getElementById('authStatus');if(el)el.textContent='Auth error: '+e.message;}}});
+</script>
+</body></html>
